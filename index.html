@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eğitim Oyunu</title>
+<style>
+/* CSS buraya geliyor */
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+.hidden { display: none; }
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 18px;
+}
+textarea {
+    width: 90%;
+    font-size: 16px;
+}
+</style>
+</head>
+<body>
+    <!-- HTML içeriği -->
+    <div id="mainScreen">
+        <h1>Eğitim Oyunu</h1>
+        <button id="startBtn">Başlat</button>
+        <button id="adminBtn">O</button>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+        <div id="questionArea"></div>
+        <button id="btnTrue">Doğru</button>
+        <button id="btnFalse">Yanlış</button>
+    </div>
+
+    <div id="adminScreen" class="hidden">
+        <h2>Anne Modu Şifre</h2>
+        <input type="password" id="passwordInput" placeholder="Şifreyi gir">
+        <button id="submitPassword">Giriş</button>
+        <p id="adminMessage"></p>
+    </div>
+
+    <div id="editScreen" class="hidden">
+        <h2>Testleri Düzenle</h2>
+        <textarea id="editTests" rows="20" cols="30"></textarea>
+        <button id="saveTests">Kaydet</button>
+    </div>
+
+<script>
+// JS buraya geliyor
+const PASSWORD = "109510";
+
+let tests = [
+    { soru: "Arkadaşına topunu ver.", cevap: "doğru" },
+    { soru: "Başkalarının eşyasını al.", cevap: "yanlış" },
+    { soru: "Lütfen ve teşekkür et.", cevap: "doğru" }
+];
+
+let currentIndex = 0;
+
+// DOM elementleri
+const mainScreen = document.getElementById("mainScreen");
+const gameScreen = document.getElementById("gameScreen");
+const questionArea = document.getElementById("questionArea");
+const btnTrue = document.getElementById("btnTrue");
+const btnFalse = document.getElementById("btnFalse");
+const adminBtn = document.getElementById("adminBtn");
+const adminScreen = document.getElementById("adminScreen");
+const passwordInput = document.getElementById("passwordInput");
+const submitPassword = document.getElementById("submitPassword");
+const adminMessage = document.getElementById("adminMessage");
+const editScreen = document.getElementById("editScreen");
+const editTests = document.getElementById("editTests");
+const saveTests = document.getElementById("saveTests");
+
+// Başlat
+document.getElementById("startBtn").addEventListener("click", () => {
+    mainScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+    showQuestion();
+});
+
+// O butonu (Anne modu)
+adminBtn.addEventListener("click", () => {
+    mainScreen.classList.add("hidden");
+    adminScreen.classList.remove("hidden");
+});
+
+// Şifre kontrolü
+submitPassword.addEventListener("click", () => {
+    if(passwordInput.value === PASSWORD){
+        adminScreen.classList.add("hidden");
+        editScreen.classList.remove("hidden");
+        editTests.value = JSON.stringify(tests, null, 2);
+        adminMessage.textContent = "";
+    } else {
+        adminMessage.textContent = "Şifre yanlış! ❌";
+    }
+});
+
+// Testleri kaydet
+saveTests.addEventListener("click", () => {
+    try{
+        tests = JSON.parse(editTests.value);
+        alert("Testler kaydedildi!");
+    } catch(e){
+        alert("JSON formatı yanlış!");
+    }
+});
+
+// Oyun mantığı
+function showQuestion(){
+    if(currentIndex < tests.length){
+        questionArea.textContent = tests[currentIndex].soru;
+    } else {
+        questionArea.textContent = "Tüm sorular bitti! 🎉";
+        btnTrue.disabled = true;
+        btnFalse.disabled = true;
+    }
+}
+
+btnTrue.addEventListener("click", () => checkAnswer("doğru"));
+btnFalse.addEventListener("click", () => checkAnswer("yanlış"));
+
+function checkAnswer(answer){
+    if(currentIndex >= tests.length) return;
+    const correct = tests[currentIndex].cevap;
+    if(answer === correct){
+        questionArea.textContent = "Tebrikler! ✅";
+    } else {
+        questionArea.textContent = "Dikkat! ❌";
+    }
+    currentIndex++;
+    setTimeout(showQuestion, 1000);
+}
+
+</script>
+</body>
+</html>
